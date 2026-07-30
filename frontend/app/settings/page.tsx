@@ -1,7 +1,7 @@
 'use client';
 
 import { Navigation } from '@/components/Navigation';
-import { Database, Zap, GitBranch, Info } from 'lucide-react';
+import { Settings as SettingsIcon, Database, Zap, GitBranch, Info } from 'lucide-react';
 
 export default function SettingsPage() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';

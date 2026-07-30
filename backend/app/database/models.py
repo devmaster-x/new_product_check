@@ -66,10 +66,6 @@ class Opportunity(Base):
     product = relationship("Product", back_populates="opportunities")
     outreach = relationship("Outreach", back_populates="opportunity", uselist=False)
 
-    @property
-    def is_fallback(self) -> bool:
-        return bool((self.ai_analysis or {}).get("is_fallback", False))
-
 
 class Outreach(Base):
     __tablename__ = "outreach"

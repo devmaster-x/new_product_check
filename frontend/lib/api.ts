@@ -39,7 +39,6 @@ export interface Opportunity {
   growth_stage_score: number;
   pain_score: number;
   freshness_score: number;
-  is_fallback?: boolean;
   created_at?: string;
 }
 
@@ -56,35 +55,6 @@ export interface Outreach {
   founder_twitter_url?: string;
   founder_github_url?: string;
   founder_profile_url?: string;
-}
-
-export interface Founder {
-  name?: string;
-  email?: string;
-  linkedin_url?: string;
-  twitter_url?: string;
-  github_url?: string;
-  company_name?: string;
-  profile_url?: string;
-}
-
-export interface ProductDetail extends Product {
-  founder?: Founder | null;
-  opportunity?: Opportunity | null;
-  outreach?: Outreach | null;
-}
-
-export interface Job {
-  id: string;
-  kind: 'collect' | 'analyze';
-  status: 'queued' | 'running' | 'done' | 'failed';
-  total: number;
-  done: number;
-  errors: string[];
-  result?: Record<string, unknown> | null;
-  created_at: string;
-  started_at?: string | null;
-  finished_at?: string | null;
 }
 
 export interface DashboardStats {
@@ -119,8 +89,6 @@ export const getProducts = (params?: {
 export const getProduct = (id: number) => 
   api.get<Product>(`/products/${id}`);
 
-export const getProductDetail = (id: number) => api.get<ProductDetail>(`/products/${id}/detail`);
-
 // Analysis
 export const analyzeProduct = (id: number) => 
   api.post(`/analyze/${id}`);
@@ -149,11 +117,6 @@ export const getOutreach = (params?: {
   status?: string;
   limit?: number;
 }) => api.get<Outreach[]>('/outreach', { params });
-
-// Background jobs
-export const startCollectJob = () => api.post<Job>('/jobs/collect');
-export const startAnalyzeJob = (limit: number = 50) => api.post<Job>(`/jobs/analyze?limit=${limit}`);
-export const getJobs = (limit: number = 5) => api.get<Job[]>('/jobs', { params: { limit } });
 
 // Dashboard
 export const getDashboard = () => 

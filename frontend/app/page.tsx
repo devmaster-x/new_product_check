@@ -3,15 +3,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Navigation } from '@/components/Navigation';
 import { StatCard } from '@/components/StatCard';
-import { JobsPanel, useJobs } from '@/components/JobsPanel';
-import { getDashboard, startCollectJob, startAnalyzeJob } from '@/lib/api';
+import { getDashboard, collectAll, analyzePending } from '@/lib/api';
 import { Package, Target, Mail, TrendingUp, RefreshCw, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 
 export default function DashboardPage() {
   const queryClient = useQueryClient();
-  const { jobs, isActive } = useJobs();
-  const isCollecting = isActive('collect');
-  const isAnalyzing = isActive('analyze');
+  const [isCollecting, setIsCollecting] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const { data: stats, isLoading } = useQuery({
     queryKey: ['dashboard'],
@@ -23,18 +22,39 @@ export default function DashboardPage() {
   });
 
   const collectMutation = useMutation({
-    mutationFn: startCollectJob,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['jobs'] }),
+    mutationFn: collectAll,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      setIsCollecting(false);
+    },
+    onError: () => {
+      setIsCollecting(false);
+    },
   });
 
   const analyzeMutation = useMutation({
-    mutationFn: () => startAnalyzeJob(50),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['jobs'] }),
+    mutationFn: () => analyzePending(50),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['opportunities'] });
+      setIsAnalyzing(false);
+    },
+    onError: () => {
+      setIsAnalyzing(false);
+    },
   });
 
-  const handleCollect = () => collectMutation.mutate();
-  const handleAnalyze = () => analyzeMutation.mutate();
-  const startError = collectMutation.isError || analyzeMutation.isError;
+  const handleCollect = () => {
+    setIsCollecting(true);
+    collectMutation.mutate();
+  };
+
+  const handleAnalyze = () => {
+    setIsAnalyzing(true);
+    analyzeMutation.mutate();
+  };
 
   if (isLoading) {
     return (
@@ -82,11 +102,6 @@ export default function DashboardPage() {
             {isAnalyzing ? 'Analyzing...' : 'Analyze Pending'}
           </button>
         </div>
-        {startError && (
-          <p className="-mt-4 mb-8 text-sm text-red-600" role="alert">Could not start the job. Is the backend running?</p>
-        )}
-
-        <JobsPanel jobs={jobs} />
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
@@ -180,7 +195,7 @@ export default function DashboardPage() {
                 <li className="flex items-start">
                   <TrendingUp className="h-5 w-5 text-indigo-500 mr-2 mt-0.5" />
                   <span className="text-sm text-gray-600">
-                    Click &quot;Collect Products&quot; to start gathering data
+                    Click "Collect Products" to start gathering data
                   </span>
                 </li>
               )}

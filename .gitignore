@@ -1,36 +1,41 @@
-# Secrets
-.env
-.env.*
-!.env.example
-*.pem
-*.key
+# ─── Sensitive config / secrets ──────────────────────────────────────────────
+backend/.env
+frontend/.env.local
+**/.env
 
-# Data with personal information: never commit
-data/
-backend/data/
-*.db
-*.sqlite
-*.sqlite3
-*.csv
+# ─── Databases & generated data ──────────────────────────────────────────────
+**/*.db
+backend/data/exports/
 
-# Python
+# ─── Python environment ───────────────────────────────────────────────────────
 backend/venv/
-venv/
-__pycache__/
-*.pyc
-.pytest_cache/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
 
-# Node and Next.js
-node_modules/
+# ─── Node / Next.js ───────────────────────────────────────────────────────────
+frontend/node_modules/
 frontend/.next/
 frontend/out/
+frontend/build/
+frontend/.vercel/
 *.tsbuildinfo
 npm-debug.log*
-pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Editors and OS
-.vscode/
-.idea/
+# ─── OS / editor noise ────────────────────────────────────────────────────────
 .DS_Store
-Thumbs.db
-logs/
+*.pem
+.vscode/
+
+# ─── Extra markdown docs (not linked from README) ────────────────────────────
+COMPLETE_SUMMARY.md
+FRONTEND_GUIDE.md
+INDEX.md
+LAUNCH_CHECKLIST.md
+PROJECT_STATUS.md
+START_HERE.md
+SYSTEM_ARCHITECTURE.md
+TROUBLESHOOTING.md
+WELCOME.md

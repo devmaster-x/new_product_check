@@ -17,7 +17,7 @@ export default function ProductsPage() {
   const { data: products, isLoading } = useQuery({
     queryKey: ['products', sourceFilter, analyzedFilter, minScore],
     queryFn: async () => {
-      const params: { limit: number; source?: string; analyzed?: number; min_score?: number } = { limit: 100 };
+      const params: any = { limit: 100 };
       if (sourceFilter !== 'all') params.source = sourceFilter;
       if (analyzedFilter === 'analyzed') params.analyzed = 1;
       if (analyzedFilter === 'pending') params.analyzed = 0;

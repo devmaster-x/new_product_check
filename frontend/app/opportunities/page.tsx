@@ -122,11 +122,6 @@ export default function OpportunitiesPage() {
                           <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getScoreBadgeColor(opp.score)}`}>
                             Score: {opp.score.toFixed(0)}
                           </span>
-                          {opp.is_fallback && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                              Fallback
-                            </span>
-                          )}
                           <span className="text-sm text-gray-500">
                             via {formatSource(product.source)}
                           </span>

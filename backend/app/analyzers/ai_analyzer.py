@@ -1,19 +1,15 @@
 import httpx
 import json
-import logging
 from typing import Dict, Any, Optional
 
 from ..database import Product, Opportunity, SessionLocal
-from ..scoring.lead_scorer import LeadScorer
-
-logger = logging.getLogger(__name__)
 
 
 class AIAnalyzer:
     def __init__(self, ollama_url: str = "http://localhost:11434", model: str = "llama3.2:latest"):
         self.ollama_url = ollama_url
         self.model = model
-        logger.info(f"AI Analyzer initialized with model: {self.model} at {self.ollama_url}")
+        print(f"AI Analyzer initialized with model: {self.model} at {self.ollama_url}")
 
     def build_prompt(self, product: Product) -> str:
         return f"""Analyze this startup product and identify business opportunities.
@@ -78,8 +74,8 @@ recommended_services must be arrays of strings, e.g. ["Users struggle with X", "
         try:
             analysis = json.loads(response_text)
         except json.JSONDecodeError as je:
-            logger.error(f"Failed to parse JSON response: {response_text}")
-            logger.error(f"JSON Error: {je}")
+            print(f"Failed to parse JSON response: {response_text}")
+            print(f"JSON Error: {je}")
             # Ollama responded but not with valid JSON -- heuristic fallback is
             # reasonable here since the model was actually reachable.
             return self._get_fallback_analysis(product)
@@ -147,14 +143,18 @@ recommended_services must be arrays of strings, e.g. ["Users struggle with X", "
             "stack_match_score": 60.0,
             "growth_stage_score": 70.0,
             "pain_score": 50.0,
-            "freshness_score": 80.0,
-            "is_fallback": True
+            "freshness_score": 80.0
         }
 
     def save_analysis(self, product: Product, analysis: Dict[str, Any]) -> Opportunity:
         db = SessionLocal()
         try:
-            total_score = LeadScorer().calculate_total_score({key: analysis.get(key, 0) for key in LeadScorer.WEIGHTS})
+            total_score = (
+                analysis.get("stack_match_score", 0) * 0.25
+                + analysis.get("growth_stage_score", 0) * 0.25
+                + analysis.get("freshness_score", 0) * 0.20
+                + analysis.get("pain_score", 0) * 0.30
+            )
 
             # Check if opportunity already exists
             existing_opp = db.query(Opportunity).filter(
@@ -209,7 +209,7 @@ recommended_services must be arrays of strings, e.g. ["Users struggle with X", "
             return opportunity
         except Exception as e:
             db.rollback()
-            logger.error(f"Error saving analysis: {e}")
+            print(f"Error saving analysis: {e}")
             raise
         finally:
             db.close()

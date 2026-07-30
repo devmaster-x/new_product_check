@@ -1,5 +1,4 @@
-import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Dict, Any
 
 from ..database import Product, Opportunity, SessionLocal
@@ -24,8 +23,6 @@ class LeadScorer:
         "llm": 10,
     }
 
-    WEIGHTS = {"freshness_score": 0.20, "stack_match_score": 0.25, "pain_score": 0.30, "growth_stage_score": 0.25}
-
     def calculate_freshness_score(self, launch_date: datetime) -> float:
         if not launch_date:
             return 50.0
@@ -47,13 +44,19 @@ class LeadScorer:
         return 20.0
 
     def calculate_stack_match(self, product: Product) -> float:
+        score = 0.0
         text = f"{product.name} {product.tagline or ''} {product.description or ''} {product.category or ''}".lower()
-        score = sum(
-            points
-            for skill, points in self.SKILL_MATCH.items()
-            if re.search(rf"(?<![a-z0-9]){re.escape(skill)}(?![a-z0-9])", text)
-        )
-        return min(100.0, float(score))
+
+        matched_skills = 0
+        for skill, points in self.SKILL_MATCH.items():
+            if skill in text:
+                score += points
+                matched_skills += 1
+
+        if matched_skills > 0:
+            score = min(100.0, score * (3 / max(matched_skills, 1)))
+
+        return score
 
     def calculate_pain_score(self, product: Product) -> float:
         score = 0.0
@@ -104,7 +107,12 @@ class LeadScorer:
         }
 
     def calculate_total_score(self, scores: Dict[str, float]) -> float:
-        return sum(scores[key] * weight for key, weight in self.WEIGHTS.items())
+        return (
+            scores["freshness_score"] * 0.20
+            + scores["stack_match_score"] * 0.25
+            + scores["pain_score"] * 0.30
+            + scores["growth_stage_score"] * 0.25
+        )
 
     def score_and_save(self, product: Product) -> Opportunity:
         scores = self.score_product(product)
